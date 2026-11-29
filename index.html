@@ -883,6 +883,72 @@ input{-webkit-user-select:text;user-select:text}
 @keyframes gxptup{0%,100%{transform:translateY(4px)}50%{transform:translateY(22px)}}
 .map.gx-move .gxsh{display:none}
 /* [story css] Story Time: new styles go below this line */
+/* [v21] Mini Arcade: four brain games with the buddies */
+body[data-w="arcade"]{--w1:#0E5FA8;--w2:#1FB8A6;--w3:#FFD76A}
+#s-arcade{gap:10px;padding-block:2px 12px}
+.ma-view{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.ma-head{display:flex;align-items:center;gap:12px;flex:1 1 260px;min-width:0}
+.ma-head .buddy{width:clamp(54px,5vw + 26px,84px);animation:idle 2.6s ease-in-out infinite}
+.ma-head .bubble{font:600 clamp(18px,1.3vw + 13px,28px)/1.2 var(--f-display)}
+#maMenu>.ma-head{flex:none}
+.ma-top{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.ma-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:center;overflow-y:auto;padding:8px 6px 14px}
+@media (min-width:900px){.ma-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ma-card{position:relative;border:none;border-radius:26px;padding:14px 10px 16px;min-height:clamp(200px,36vh,320px);cursor:pointer;background:var(--tc);color:#1E2250;display:flex;flex-direction:column;align-items:center;gap:6px;
+  box-shadow:0 0 0 4px rgba(255,255,255,.95),0 9px 0 rgba(30,20,80,.32);text-align:center;transition:transform .1s}
+.ma-card:active{transform:translateY(5px);box-shadow:0 0 0 4px rgba(255,255,255,.95),0 3px 0 rgba(30,20,80,.32)}
+.ma-card b{font:700 clamp(20px,1.1vw + 15px,28px)/1.1 var(--f-display)}
+.ma-card small{font:800 14px/1.2 var(--f-body);opacity:.85}
+.ma-pic{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:86px;width:100%;pointer-events:none}
+.ma-pic .buddy{width:27%;max-width:70px}
+.ma-pic>span{font-size:34px;line-height:1}
+.ma-mini{display:grid;grid-template-columns:repeat(2,44px);gap:6px}
+.ma-mini .buddy{width:44px;max-width:none;background:rgba(255,255,255,.55);border-radius:12px}
+.ma-mini i{width:44px;aspect-ratio:120/130;border-radius:12px;background:#1E2250;color:#fff;font:700 30px/1 var(--f-display);display:grid;place-items:center;font-style:normal}
+.ma-lv{display:flex;gap:5px;margin-top:2px}
+.ma-lv i{width:12px;height:12px;border-radius:50%;background:rgba(30,34,80,.2)}
+.ma-lv i.on{background:#1E2250}
+.ma-dots{display:flex;gap:4px;flex:none}
+.ma-dots span{width:38px;height:38px;display:grid;place-items:center;color:rgba(255,255,255,.45)}
+.ma-dots span svg{width:34px;height:34px}
+.ma-dots span.on{color:#FFC400;filter:drop-shadow(0 2px 0 rgba(30,20,80,.45))}
+.ma-dots span.no{color:rgba(30,20,80,.35)}
+.ma-dots span.now{color:#fff;animation:jmhop 1.1s ease-in-out infinite}
+.ma-bar{height:14px;border-radius:999px;background:rgba(255,255,255,.45);overflow:hidden;flex:none}
+.ma-bar i{display:block;height:100%;width:100%;background:#FFC400;border-radius:999px}
+.ma-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;--cs:96px}
+.ma-grid{display:grid;grid-template-columns:repeat(var(--n),var(--cs));gap:10px;justify-content:center}
+.ma-cell{width:var(--cs);height:var(--cs);border:none;border-radius:22%;background:var(--surface);box-shadow:0 5px 0 var(--shadow);display:grid;place-items:center;padding:0;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation}
+div.ma-cell{cursor:default}
+.ma-cell>.buddy{width:74%;pointer-events:none}
+.ma-cell.ok{background:#8BE9B0;box-shadow:0 0 0 4px #1FA96A,0 5px 0 var(--shadow)}
+.ma-cell.bad{background:#FFC2C2;animation:shake .42s ease}
+.ma-cell.dim{opacity:.5}
+.ma-cell.ok.dim{opacity:.75}
+.ma-cell.glow{box-shadow:0 0 0 5px #FFC400,0 0 22px 6px rgba(255,196,0,.85);animation:jmhop 1s ease-in-out infinite}
+.ma-cell.back{background:#5B4BD9}
+.ma-cell.back>.buddy{visibility:hidden}
+.ma-cell.back::after,.ma-cell.q::after{content:"?";position:absolute;font:700 calc(var(--cs)*.56)/1 var(--f-display);color:#fff}
+.ma-cell.q{background:#5B4BD9;box-shadow:0 0 0 4px #FFC400,0 5px 0 var(--shadow);animation:jmhop 1.2s ease-in-out infinite}
+.ma-mx .ma-cell{border-radius:16%}
+.ma-opts{padding-top:6px}
+.ma-multi{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;width:94%;height:94%;gap:0 2%;pointer-events:none}
+.ma-multi .buddy{width:46%}
+.ma-multi.c1 .buddy{width:72%}
+.ma-n{position:absolute;left:50%;top:-12px;transform:translateX(-50%);min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:#2B2F5E;color:#fff;font:700 18px/30px var(--f-display);text-align:center;z-index:1}
+.ma-room{border-radius:46% 46% 14% 14% / 36% 36% 14% 14%;background:#7A5CC9;box-shadow:inset 0 0 0 5px #4B3C8A,0 5px 0 var(--shadow)}
+.ma-room::after{content:"";position:absolute;right:18%;top:56%;width:11%;aspect-ratio:1;border-radius:50%;background:#FFD23F;box-shadow:0 0 0 2px #2B2F5E}
+.ma-room>.buddy{visibility:hidden;margin-top:10%}
+.ma-room.open{background:#FFF3C4;box-shadow:inset 0 0 0 5px #C99A5B,0 5px 0 var(--shadow)}
+.ma-room.open::after{display:none}
+.ma-room.open>.buddy{visibility:visible;animation:popin .35s cubic-bezier(.3,1.5,.5,1)}
+.ma-room.ok{background:#8BE9B0;box-shadow:inset 0 0 0 5px #1FA96A,0 5px 0 var(--shadow)}
+.ma-room.now{box-shadow:inset 0 0 0 5px #4B3C8A,0 0 0 5px #FFC400,0 0 22px 6px rgba(255,196,0,.85);animation:jmhop 1s ease-in-out infinite}
+.ma-rooms{padding-top:14px}
+.ma-pool{min-height:var(--cs)}
+.ma-foot{flex:none;display:flex;justify-content:center;gap:10px}
+.ma-foot .btn{min-height:56px}
+@media (prefers-reduced-motion:reduce){.ma-cell.glow,.ma-cell.q,.ma-room.now,.ma-dots span.now{animation:none}}
 body[data-w="story"]{--w1:#3D2C9E;--w2:#8A4FE0;--w3:#FF9E80}
 #s-story{gap:10px;padding-block:2px 12px}
 .st-view{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
@@ -1238,6 +1304,8 @@ body[data-w="story"]{--w1:#3D2C9E;--w2:#8A4FE0;--w3:#FF9E80}
 
   <section class="screen" id="s-story" hidden></section>
 
+  <section class="screen" id="s-arcade" hidden></section>
+
   <section class="screen" id="s-run" hidden>
     <div class="run-wrap" id="runWrap">
       <canvas id="runCv" aria-label="Jump Jam game"></canvas>
@@ -1365,7 +1433,7 @@ const TESTAPI = {}, SHOW_HOOKS = [], HOME_TILES = [], TILE_OPEN = {};
 /* ROUND_HOOKS: f(worldId, starsGot, total) when a learning round (or a story with its questions) is finished.
    RUN_GATE.canStart(levelIndex): return false to stop a Jump Jam level from starting. RUN_GATE.onEnd(): after the end card of a level is filled in. */
 const ROUND_HOOKS = [], RUN_GATE = { canStart: null, onEnd: null };
-const SCREENS = ['start', 'home', 'play', 'band', 'run', 'story'], SCREEN_TITLE = { band: 'Band Room', run: 'Jump Jam', story: 'Story Time' };
+const SCREENS = ['start', 'home', 'play', 'band', 'run', 'story', 'arcade'], SCREEN_TITLE = { band: 'Band Room', run: 'Jump Jam', story: 'Story Time', arcade: 'Mini Arcade' };
 
 /* ---------- no zooming: little hands pinch or double-tap by accident, and then the sides of the game are cut off ---------- */
 (() => {
@@ -5969,6 +6037,234 @@ HOME_TILES.push(() => {
 TILE_OPEN.story = () => stShelf(true);
 Object.assign(TESTAPI, { stLines, stShelf, stOpen, stPage, stNext, stPrev, stRead, stQuiz, stAnswer, stEnd, stCast, stFit, stScene, stSceneHTML, stAnswers, stExtras, stNames, stFill, stPoke, ST_STORIES, ST_ART, ST_BG, stState: () => ST });
 
+/* ---------- [v21] Mini Arcade: four little brain games with the buddies (memory, a sharp eye, patterns, order). Everything here starts with ma. ----------
+   S.ma[game] = { lv: level 1-6, plays, fail: sets lost in a row, best }. A set is 3 rounds; a round that is right at the first try gives a star.
+   Two stars or more: the next set is one level harder. Two lost sets in a row: one level easier. Big explorers play two steps harder. */
+const ARC = { dom: false, view: '', g: '', tok: 0, tms: [], round: 0, got: 0, marks: [], line: '', fit: null, ans: null, run0: 0 };
+const MA_GAMES = {
+  kim: { name: "Kim's Game", sub: 'Remember who was here', col: 'linear-gradient(135deg,#FFD76A,#FF9A5C)', hi: 'Look at the buddies! Remember them!', ask: 'Who did you see? Tap them!' },
+  change: { name: 'Spot the Change', sub: 'Who is new?', col: 'linear-gradient(135deg,#8DE4FF,#5AA9FF)', hi: 'Look carefully at every buddy!', ask: 'One buddy changed! Who is new?' },
+  matrix: { name: 'Matrix', sub: 'Who is missing?', col: 'linear-gradient(135deg,#B9F27C,#3FD0A0)', hi: 'Look at the pattern. Who goes in the empty box?', ask: 'Look at the pattern. Who goes in the empty box?' },
+  palace: { name: 'Palace Run', sub: 'Who ran into each room?', col: 'linear-gradient(135deg,#F3B8FF,#9B6BFF)', hi: 'Watch who runs into each room!', ask: 'Who ran into the glowing room? Tap the buddies in order!' }
+};
+const MA_SAY = { hi: 'Welcome to the Mini Arcade! Pick a game!', pick: 'Pick a game!', up: 'You are getting so good! Next time it is a little harder!', again: 'Good practice! Try it again!', oops: 'Not that one! Try again!', here: 'Here it is! It is the one that is glowing.' };
+const MA_LINES = [...Object.values(MA_SAY), ...Object.values(MA_GAMES).flatMap(g => [g.name + '!', g.hi, g.ask])];
+if (!S.ma || typeof S.ma !== 'object') S.ma = {};
+const maHost = () => BY.ziggy || BY.bop;
+function maStat(g) { const o = S.ma[g] || {}; return { lv: Math.max(1, Math.min(6, Math.floor(o.lv) || 1)), plays: o.plays || 0, fail: o.fail || 0, best: o.best || 0 }; }
+const maEff = g => Math.max(1, Math.min(8, maStat(g).lv + (S.age === 'big' ? 2 : 0)));
+function maQuiet() { ARC.tok++; ARC.tms.forEach(clearTimeout); ARC.tms = []; VO.stop(); }
+function maAfter(ms, fn) { const tok = ARC.tok; ARC.tms.push(setTimeout(() => { if (tok === ARC.tok && SCREEN === 'arcade') fn(); }, ms)); }
+function maView(v) { ARC.view = v; [['menu', 'maMenu'], ['game', 'maGame'], ['end', 'maEnd']].forEach(p => { $('#' + p[1]).hidden = p[0] !== v; }); }
+function maSay(text, quiet) { ARC.line = text; $('#maSay').textContent = text; if (!quiet) VO.say(text, maHost()); }
+function maMount() {
+  if (ARC.dom) return; ARC.dom = true;
+  $('#s-arcade').innerHTML = `<div class="ma-view" id="maMenu">
+<div class="ma-head"><div id="maMHost"></div><div class="bubble" id="maHi">${MA_SAY.pick}</div></div>
+<div class="ma-cards" id="maCards"></div></div>
+<div class="ma-view" id="maGame" hidden>
+<div class="ma-top"><button class="st-btn" id="maBack" type="button" aria-label="Back to the games"><span aria-hidden="true">🕹️</span><em>Games</em></button>
+<div class="ma-head"><div id="maHost"></div><div class="bubble" id="maSay"></div></div>
+<button class="icon-btn" id="maAgain" type="button" aria-label="Hear it again">${ICON.speaker}</button><div class="ma-dots" id="maDots" role="img"></div></div>
+<div class="ma-bar" id="maBar" hidden><i></i></div>
+<div class="ma-stage" id="maStage"></div>
+<div class="ma-foot" id="maFoot"></div></div>
+<div class="ma-view st-end" id="maEnd" hidden><div class="result-card st-card" role="group" aria-labelledby="maEndTitle"><div class="st-eb" id="maEndBuddy"></div><h2 id="maEndTitle"></h2><p class="st-endsub" id="maEndSub"></p><div class="res-stars" id="maEndStars"></div><div id="maEndUnlock"></div>
+<div class="res-actions"><button class="btn" id="maEndAgain" type="button">Play again</button><button class="btn ghost" id="maEndMore" type="button">More games</button></div></div></div>`;
+  $('#maCards').addEventListener('click', e => { const b = e.target.closest('.ma-card'); if (b) { AU.tap(); maStart(b.dataset.g); } });
+  $('#maBack').addEventListener('click', () => { AU.tap(); maMenu(true); });
+  $('#maAgain').addEventListener('click', () => { if (ARC.line) VO.say(ARC.line, maHost()); });
+  $('#maEndAgain').addEventListener('click', () => { AU.tap(); maStart(ARC.g); });
+  $('#maEndMore').addEventListener('click', () => { AU.tap(); maMenu(true); });
+  window.addEventListener('resize', () => { if (SCREEN === 'arcade' && ARC.view === 'game') maFit(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (SCREEN === 'arcade' && ARC.view === 'game') maFit(); }).observe($('#maStage'));
+}
+/* the little picture on each game card, made of buddies */
+function maPic(g) {
+  const b = BUDDIES, p = i => buddySVG(b[i % b.length]);
+  if (g === 'kim') return p(4) + p(0) + p(3) + '<span aria-hidden="true">👀</span>';
+  if (g === 'change') return p(1) + '<span aria-hidden="true">➡️</span>' + p(5) + '<span aria-hidden="true">❓</span>';
+  if (g === 'matrix') return `<div class="ma-mini">${p(0)}${p(2)}${p(2)}<i>?</i></div>`;
+  return '<span aria-hidden="true">🚪</span>' + p(6) + '<span aria-hidden="true">🚪</span>' + p(7);
+}
+function maMenu(speak) {
+  maQuiet(); maView('menu');
+  $('#maMHost').innerHTML = buddySVG(maHost(), 'dance');
+  $('#maCards').innerHTML = Object.entries(MA_GAMES).map(([id, g]) => { const st = maStat(id);
+    return `<button class="ma-card" type="button" data-g="${id}" style="--tc:${g.col}" aria-label="${esc(g.name)}, level ${st.lv}"><div class="ma-pic">${maPic(id)}</div><b>${esc(g.name)}</b><small>${g.sub}</small><span class="ma-lv" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i class="${i < st.lv ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
+  $('#maHi').textContent = MA_SAY.pick;
+  if (speak) VO.say(S.maSeen ? MA_SAY.pick : MA_SAY.hi, maHost());
+  if (!S.maSeen) { S.maSeen = true; save(); }
+}
+function maOpen() { maMount(); show('arcade'); maMenu(true); }
+function maDots() {
+  $('#maDots').innerHTML = [0, 1, 2].map(i => `<span class="${ARC.marks[i] === 1 ? 'on' : ARC.marks[i] === 0 ? 'no' : i === ARC.round ? 'now' : ''}">${ICON.star}</span>`).join('');
+  $('#maDots').setAttribute('aria-label', `Round ${Math.min(3, ARC.round + 1)} of 3, ${ARC.got} ${ARC.got === 1 ? 'star' : 'stars'}`);
+}
+function maStart(g) {
+  if (!MA_GAMES[g]) return;
+  maMount(); maQuiet(); ARC.g = g; ARC.round = 0; ARC.got = 0; ARC.marks = []; ARC.run0 = S.runOpen || 0;
+  if (SCREEN !== 'arcade') show('arcade');
+  maView('game'); $('#maHost').innerHTML = buddySVG(maHost(), '');
+  maRound();
+}
+function maRound() { ARC.ans = null; maDots(); $('#maFoot').innerHTML = ''; maBar(0); MA_PLAY[ARC.g](); }
+/* the bar that runs down while there is something to remember */
+function maBar(secs) {
+  const bar = $('#maBar'), i = bar.firstElementChild; bar.hidden = !secs; i.style.transition = 'none'; i.style.width = '100%';
+  if (secs) { void i.offsetWidth; i.style.transition = `width ${secs}s linear`; i.style.width = '0%'; }
+  maFit();
+}
+/* cells as big as the stage allows: ARC.fit = [columns, rows] of the picture that is shown */
+function maFit(cols, rows) {
+  if (cols) ARC.fit = [cols, rows]; if (!ARC.fit) return;
+  const st = $('#maStage'), r = st.getBoundingClientRect(), gap = 10, [c, n] = ARC.fit;
+  const cs = Math.floor(Math.max(44, Math.min((r.width - gap * (c - 1) - 8) / c, (r.height - gap * (n - 1) - 8) / n, 196)));
+  st.style.setProperty('--cs', cs + 'px');
+}
+const maCell = (b, btn, cls = '', extra = '') => `<${btn ? 'button type="button"' : 'div'} class="ma-cell ${cls}" data-id="${b.id}"${btn ? ` aria-label="${esc(b.name)}"` : ''}${extra}>${buddySVG(b)}</${btn ? 'button' : 'div'}>`;
+const maCols = n => (n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : n === 9 ? 3 : 4);
+/* the end of a round: a star for a round without a mistake */
+function maRoundEnd(star, from) {
+  ARC.marks[ARC.round] = star ? 1 : 0;
+  if (star) { ARC.got++; S.stars++; gainRunStar(); save(); updateStars(true); if (from) stFlyStar(from); AU.correct(ARC.round * 2 + 2); VO.say(pickRec(PRAISE), maHost()); }
+  ARC.round++; maDots();
+  maAfter(star ? 1700 : 2100, () => { if (ARC.round < 3) maRound(); else maEndShow(); });
+}
+const MA_PLAY = {
+  /* Kim's Game: a few buddies to remember, then find them among more */
+  kim() {
+    const e = maEff('kim'), n = [3, 3, 4, 5, 5, 6, 7, 8][e - 1], m = [5, 6, 7, 8, 9, 10, 12, 12][e - 1], pool = shuffle(BUDDIES), shown = pool.slice(0, n), opts = shuffle(pool.slice(0, m)), secs = Math.round(2.5 + n * 1.4);
+    const st = $('#maStage'); let phase = 0, found = 0, wrong = 0;
+    ARC.ans = shown.map(b => b.id);
+    $('#maFoot').innerHTML = '<button class="btn" id="maReady" type="button">I remember! ✓</button>';
+    st.innerHTML = `<div class="ma-grid" style="--n:${maCols(n)}">${shown.map(b => maCell(b, false)).join('')}</div>`; maFit(maCols(n), Math.ceil(n / maCols(n)));
+    const recall = () => {
+      if (phase) return; phase = 1; maBar(0); $('#maFoot').innerHTML = '';
+      const cols = maCols(m);
+      st.innerHTML = `<div class="ma-grid" style="--n:${cols}">${opts.map(b => maCell(b, true)).join('')}</div>`; maFit(cols, Math.ceil(m / cols));
+      maSay(MA_GAMES.kim.ask);
+      st.firstElementChild.addEventListener('click', ev => {
+        const c = ev.target.closest('.ma-cell'); if (!c || phase !== 1 || c.disabled) return; c.disabled = true;
+        if (ARC.ans.includes(c.dataset.id)) {
+          c.classList.add('ok'); found++; AU.count(found);
+          if (found === n) { phase = 2; $$('#maStage .ma-cell:not(.ok)').forEach(x => { x.disabled = true; x.classList.add('dim'); }); maRoundEnd(wrong === 0, c); }
+        } else {
+          c.classList.add('bad'); wrong++; AU.wrong();
+          if (wrong >= 3) { phase = 2; $$('#maStage .ma-cell').forEach(x => { x.disabled = true; if (ARC.ans.includes(x.dataset.id) && !x.classList.contains('ok')) x.classList.add('glow'); }); maSay(MA_SAY.here); maRoundEnd(false); }
+        }
+      });
+    };
+    $('#maReady').addEventListener('click', () => { AU.tap(); recall(); });
+    maSay(MA_GAMES.kim.hi); maBar(secs); maAfter(secs * 1000, recall);
+  },
+  /* Spot the Change: look at the buddies, they hide for a moment, and one of them is somebody else */
+  change() {
+    const e = maEff('change'), [cols, rows, view] = [[2, 2, 5000], [3, 2, 5500], [3, 2, 4500], [3, 3, 6500], [3, 3, 5500], [4, 3, 7000], [4, 3, 6000], [4, 4, 8000]][e - 1];
+    const pool = shuffle(BUDDIES), cells = pool.slice(0, cols * rows), pos = rand(cells.length), st = $('#maStage'); let tries = 0, open = false;
+    ARC.ans = pos;
+    st.innerHTML = `<div class="ma-grid" style="--n:${cols}">${cells.map(b => maCell(b, true, '', ' disabled')).join('')}</div>`; maFit(cols, rows);
+    const els = () => $$('#maStage .ma-cell');
+    maSay(MA_GAMES.change.hi); maBar(view / 1000);
+    maAfter(view, () => {
+      maBar(0); els().forEach(c => c.classList.add('back')); AU.blip(700, 300, 0.07);
+      maAfter(1000, () => {
+        const c = els()[pos]; c.innerHTML = buddySVG(pool[cols * rows]); c.dataset.id = pool[cols * rows].id; c.setAttribute('aria-label', pool[cols * rows].name);
+        els().forEach(x => { x.classList.remove('back'); x.disabled = false; }); open = true; AU.blip(300, 700, 0.07);
+        maSay(MA_GAMES.change.ask);
+      });
+    });
+    st.firstElementChild.addEventListener('click', ev => {
+      const c = ev.target.closest('.ma-cell'); if (!c || !open || c.disabled) return;
+      if (els().indexOf(c) === pos) { open = false; c.classList.remove('glow'); c.classList.add('ok'); els().forEach(x => { x.disabled = true; if (x !== c) x.classList.add('dim'); }); maRoundEnd(tries === 0, c); if (tries) AU.correct(1); }
+      else { c.disabled = true; c.classList.add('bad'); tries++; AU.wrong(); if (tries >= 2) { els()[pos].classList.add('glow'); maSay(MA_SAY.here); } else VO.say(MA_SAY.oops, maHost()); }
+    });
+  },
+  /* Matrix: three rows that follow a rule (who, and how many); the last box is empty */
+  matrix() {
+    const e = maEff('matrix'), [rb, rn, k] = [['col', 'one', 3], ['row', 'col', 3], ['lat', 'one', 3], ['col', 'row', 4], ['lat', 'col', 4], ['row', 'lat', 4], ['lat', 'lat', 4], ['lat', 'lat', 4]][e - 1];
+    const bs = shuffle(BUDDIES).slice(0, 3), pb = shuffle([0, 1, 2]), pn = e <= 4 ? [1, 2, 3] : shuffle([1, 2, 3]), off = 1 + rand(2);   /* the first levels count 1, 2, 3 in order */
+    const val = (rule, r, c, p, o) => (rule === 'one' ? 1 : p[rule === 'col' ? c : rule === 'row' ? r : (c + r * o) % 3]);
+    const cell = (r, c) => [rb === 'one' ? 0 : val(rb, r, c, pb, 1), val(rn, r, c, pn, off)];
+    const fig = f => `<div class="ma-multi c${f[1]}">${buddySVG(bs[f[0]]).repeat(f[1])}</div>`, key = f => f.join('-'), name = f => `${f[1]} ${bs[f[0]].name}`;
+    const ans = cell(2, 2), others = [];
+    for (const b of shuffle([0, 1, 2])) if (b !== ans[0]) others.push([b, ans[1]]);
+    if (rn !== 'one') for (const q of shuffle([1, 2, 3])) if (q !== ans[1]) others.push([ans[0], q]);
+    const opts = shuffle([ans, ...shuffle(others).slice(0, k - 1)]), st = $('#maStage'); let tries = 0, open = true;
+    ARC.ans = opts.findIndex(o => key(o) === key(ans));
+    let grid = '';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) grid += r === 2 && c === 2 ? '<div class="ma-cell q" id="maQ"></div>' : `<div class="ma-cell">${fig(cell(r, c))}</div>`;
+    st.innerHTML = `<div class="ma-grid ma-mx" style="--n:3" role="img" aria-label="A pattern of buddies in three rows. The last box is empty.">${grid}</div><div class="ma-grid ma-opts" style="--n:${opts.length}">${opts.map((o, j) => `<button type="button" class="ma-cell" data-j="${j}" aria-label="${esc(name(o))}">${fig(o)}</button>`).join('')}</div>`;
+    maFit(Math.max(3, opts.length) + 0.15, 4.5);
+    maSay(MA_GAMES.matrix.ask);
+    st.lastElementChild.addEventListener('click', ev => {
+      const c = ev.target.closest('.ma-cell'); if (!c || !open || c.disabled) return;
+      if (+c.dataset.j === ARC.ans) { open = false; c.classList.remove('glow'); c.classList.add('ok'); const q = $('#maQ'); q.classList.remove('q'); q.classList.add('ok'); q.innerHTML = fig(ans); $$('#maStage .ma-opts .ma-cell').forEach(x => { x.disabled = true; if (x !== c) x.classList.add('dim'); }); maRoundEnd(tries === 0, c); if (tries) AU.correct(1); }
+      else { c.disabled = true; c.classList.add('bad'); tries++; AU.wrong(); if (tries >= 2) { $$('#maStage .ma-opts .ma-cell')[ARC.ans].classList.add('glow'); maSay(MA_SAY.here); } else VO.say(MA_SAY.oops, maHost()); }
+    });
+  },
+  /* Palace Run: the buddies run into the rooms of the palace one by one; then: who is behind each door? */
+  palace() {
+    const e = maEff('palace'), n = [3, 3, 4, 4, 5, 5, 6, 7][e - 1], seq = shuffle(BUDDIES).slice(0, n), st = $('#maStage'), step = e <= 2 ? 1900 : 1600; let k = 0, miss = 0, here = 0, open = false;
+    ARC.ans = seq.map(b => b.id);
+    /* on a narrow screen the rooms stand in two rows */
+    const cols = (st.clientWidth - 10 * (n - 1) - 8) / n >= 58 ? n : Math.ceil(n / 2);
+    st.innerHTML = `<div class="ma-grid ma-rooms" style="--n:${cols}">${seq.map((b, i) => `<div class="ma-cell ma-room" data-i="${i}"><span class="ma-n" aria-hidden="true">${i + 1}</span>${buddySVG(b)}</div>`).join('')}</div><div class="ma-grid ma-pool" style="--n:${cols}"></div>`;
+    maFit(cols, cols === n ? 2.35 : 4.7);
+    const rooms = () => $$('#maStage .ma-room');
+    maSay(MA_GAMES.palace.hi);
+    const showOne = i => {
+      rooms().forEach((r, j) => r.classList.toggle('open', j === i));
+      if (i >= n) return ask();
+      AU.count(i + 1); VO.say(seq[i].name + '!', maHost()); maAfter(step, () => showOne(i + 1));
+    };
+    const ask = () => {
+      st.lastElementChild.innerHTML = shuffle(seq).map(b => maCell(b, true)).join(''); open = true; rooms()[0].classList.add('now');
+      maSay(MA_GAMES.palace.ask);
+    };
+    st.lastElementChild.addEventListener('click', ev => {
+      const c = ev.target.closest('.ma-cell'); if (!c || !open || c.disabled) return;
+      if (c.dataset.id === seq[k].id) {
+        c.disabled = true; c.classList.remove('glow', 'bad'); c.classList.add('ok', 'dim'); const r = rooms()[k]; r.classList.remove('now'); r.classList.add('open', 'ok'); k++; here = 0; AU.count(k);
+        if (k === n) { open = false; maRoundEnd(miss === 0, r); if (miss) AU.correct(1); } else rooms()[k].classList.add('now');
+      } else {
+        c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); miss++; here++; AU.wrong();
+        if (here >= 2) { const good = $$('#maStage .ma-pool .ma-cell').find(x => x.dataset.id === seq[k].id); if (good) good.classList.add('glow'); maSay(MA_SAY.here); } else VO.say(MA_SAY.oops, maHost());
+      }
+    });
+    maAfter(1500, () => showOne(0));
+  }
+};
+function maEndShow() {
+  const g = ARC.g, o = maStat(g), got = ARC.got, pass = got >= 2; let up = false;
+  o.plays++;
+  if (pass) { o.fail = 0; o.best = Math.max(o.best, o.lv); if (o.lv < 6) { o.lv++; up = true; } }
+  else if (++o.fail >= 2) { o.fail = 0; if (o.lv > 1) o.lv--; }
+  S.ma = { ...S.ma, [g]: o };
+  const fresh = BUDDIES.filter(b => unlocked(b) && !S.seen[b.id]);
+  fresh.forEach(b => { S.seen[b.id] = true; S.band[b.id] = true; });
+  const had = S.jmPlays;
+  ROUND_HOOKS.forEach(f => f('arcade', got, 3));
+  const refill = !!S.jmLimit && S.jmPlays > had && S.runOn !== false && (S.runOpen || 0) > 0;
+  save(); AU.fanfare(); AU.apply(); maQuiet(); maView('end');
+  const lv = (S.runOpen || 0) > ARC.run0 && S.runOn !== false ? FORMATS[S.runOpen - 1] : null, title = got === 3 ? 'Perfect! Superstar!' : got ? 'Great job!' : 'Good practice!';
+  $('#maEndBuddy').innerHTML = buddySVG(maHost(), 'dance');
+  $('#maEndTitle').textContent = title;
+  $('#maEndSub').textContent = `${MA_GAMES[g].name}: ${up ? `level ${o.lv} is next!` : `level ${o.lv}`}`;
+  $('#maEndStars').innerHTML = [0, 1, 2].map(i => `<span class="${i < got ? 'on' : 'off'}">${ICON.star}</span>`).join('');
+  $('#maEndUnlock').innerHTML = fresh.slice(0, 3).map(b => `<div class="unlock">${buddySVG(b, 'dance')}<div><b>${esc(b.name)} joined your band!</b><span>${esc(b.name)} plays ${b.role}. Visit the Band Room to hear it.</span></div></div>`).join('')
+    + (lv ? `<div class="unlock"><span class="un-em" aria-hidden="true">${lv.em}</span><div><b>New Jump Jam level: ${esc(lv.name)}!</b><span>Find it on the Jump Jam map.</span></div></div>` : '')
+    + (refill ? `<div class="unlock"><span class="un-em" aria-hidden="true">🎮</span><div><b>${S.jmLimit} Jump Jam plays!</b><span>You finished a brain game. Now you can jump again.</span></div></div>` : '');
+  VO.seq([title, up ? MA_SAY.up : pass ? pickRec(PRAISE) : MA_SAY.again, ...(refill ? [`You got ${NUMW[S.jmLimit].toLowerCase()} more Jump Jam plays!`] : [])], maHost());
+}
+SHOW_HOOKS.push(name => { if (name !== 'arcade' && ARC.view) { ARC.view = ''; maQuiet(); } });
+HOME_TILES.push(() => {
+  const lv = Object.keys(MA_GAMES).reduce((a, g) => a + maStat(g).lv, 0), played = Object.keys(MA_GAMES).some(g => maStat(g).plays);
+  return `<button class="tile ma-tile" type="button" data-w="arcade" style="--tc:linear-gradient(135deg,#7CF0C8,#5AA9FF)"><span class="badge">🕹️</span><b>Mini Arcade</b><small>4 brain games with the buddies</small><span class="best">${played ? `Levels: ${lv} of 24` : 'New!'}</span>${buddySVG(maHost(), 'dance')}</button>`;
+});
+TILE_OPEN.arcade = () => maOpen();
+Object.assign(TESTAPI, { ARC, MA_GAMES, MA_LINES, MA_PLAY, maOpen, maStart, maMenu, maStat, maEff, maRound, maEndShow });
+
 /* grown-ups panel */
 let gateAns = 0; const PEND = {};
 function parMsg(t) { const m = $('#parMsg'); m.textContent = t; m.hidden = !t; }
@@ -6884,7 +7180,7 @@ function makeLevel(n, little, F = FORMATS[0]) {
   if (F.boss) x = rxArena({ L, F, little, ground, row }, x);
   ground(x, 1240); row(x + 120, GY - 56, 5, 56); L.goal = x + (F.boss ? 400 : 600); L.w = x + 1240;
   /* always exactly 3 Music Notes (early, middle, late), then the power-ups */
-  rxNotes(L, little, rnd); rxPows(L, little, rnd); rxMove(L, 0, null);
+  rxNotes(L, little, rnd); rxPows(L, little, rnd); rxMore(L, little, rnd, foe); rxMove(L, 0, null);
   return L;
 }
 const hitBox = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -7011,7 +7307,7 @@ function runStep(dt) {
     const top = vy > 0 && prevB <= f.y + 16;
     if (top || F.stompAll || rxSmash()) {
       f.st = 1; f.t = 0; if (top) { p.y = f.y - p.h; p.vy = F.flap ? -F.rise : -720 * (F.jump || 1); p.jumping = false; }
-      G.pops++; if (f.k === 'ghost') AU.rxGiggle(); else AU.stomp(); fxAdd('pop', f.x + f.w / 2, f.y + 14); fxAdd('txt', f.x + f.w / 2, f.y - 20, F.pop);
+      G.pops++; if (f.k === 'ghost') AU.rxGiggle(); else AU.stomp(); fxAdd('pop', f.x + f.w / 2, f.y + 14); fxAdd('txt', f.x + f.w / 2, f.y - 20, F.pop); rxFoeGift(f);
     }
     else if (p.inv <= 0 && !(f.frz > 0)) { p.inv = 1.4; p.knock = 0.35; p.vx = (p.x + p.w / 2 < f.x + f.w / 2 ? -1 : 1) * 360; p.vy = -420; p.on = false; AU.boing(); fxAdd('txt', p.x + p.w / 2, p.y - 12, f.k === 'ghost' ? 'Boo!' : 'Oof!'); }
   }
@@ -7349,6 +7645,12 @@ function runDraw() {
   }
   rxItems(c, vis, t);
   for (const f of L.foes) if (vis(f.x - 30, f.w + 60)) drawFoe(c, f, t);
+  /* the power-up a monster carries, in a bubble over its head */
+  for (const f of L.foes) if (f.pw && !f.st && vis(f.x - 30, f.w + 60)) {
+    const bx = f.x + f.w / 2, by = f.y - 38 + Math.sin(t * 3 + f.x) * 3;
+    c.globalAlpha = f.hid ? 0.35 : 1; c.fillStyle = 'rgba(255,255,255,.88)'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); circ(c, bx, by, 24); c.fill(); c.stroke();
+    rxPowShape(c, f.pw, bx, by, 0.74, t); c.globalAlpha = 1;
+  }
   rxBossDraw(c, t, vis);
   /* the runner: squash when landing, stretch when jumping, bob while running, dance at the end */
   const fx = p.x + p.w / 2, fy = p.y + p.h + 3;
@@ -7793,6 +8095,25 @@ function raceDraw() {
   c.font = '26px sans-serif'; c.textAlign = 'center'; c.fillStyle = INK; c.fillText('🏁', bx + bw + 20, by + 9);
   c.fillStyle = G.buddy.color; c.lineWidth = 4; c.beginPath(); circ(c, bx + bw * u, by, 12); c.fill(); c.stroke();
 }
+/* [v21] more monsters on the calm stretches of a run, and two monsters of every level carry a power-up in a bubble */
+function rxMore(L, little, rnd, foe) {
+  const F = L.f; if (!F.foe) return;
+  const end = L.boss ? L.boss.ax - 200 : L.goal - 330, extra = (little ? 2 : 3) + (FORMATS.indexOf(F) >= 25 ? 1 : 0);
+  let spots = rxSpots(L, 1100, end, 110).filter(q => !L.foes.some(f => q[0] > f.x0 - 240 && q[0] < f.x1 + 240) && !L.supers.some(u => Math.abs(u.x - q[0]) < 170) && !L.pows.some(o => Math.abs(o.x - q[0]) < 170));
+  for (let k = 0; k < extra && spots.length; k++) {
+    const [sx, top] = spots[Math.floor(rnd() * spots.length)];
+    foe(sx - 95, sx + 95, F.flap ? GY - 110 - rnd() * 170 : top);
+    spots = spots.filter(q => Math.abs(q[0] - sx) >= 560);
+  }
+  const kinds = RX_POW_IDS.filter(k => !(k === 'cloud' && (F.flap || F.boing))), free = L.foes.filter(f => f.x > 900 && f.x < end);
+  for (let k = 0; k < 2 && free.length; k++) free.splice(Math.floor(rnd() * free.length), 1)[0].pw = F.lasers ? 'laser' : kinds[Math.floor(rnd() * kinds.length)];
+}
+/* a popped monster hands over its power-up (while another power is still on, it waits a few steps ahead instead) */
+function rxFoeGift(f) {
+  const k = f.pw; if (!k) return; f.pw = null;
+  const x = f.x + f.w / 2;
+  if (G.pw) G.lv.pows.push({ x: x + 260, y: Math.min(f.y + 10, GY - 52), k, got: 0 }); else rxPower(k, x, f.y - 30);
+}
 /* laser eyes: a red beam pops the nearest grumpy one ahead; a boss gets one tickle from every pair of goggles */
 function rxZap() {
   const p = G.p, L = G.lv, sz = L.f.size || 1, dir = G.auto ? 1 : p.face, ex = p.x + p.w / 2 + dir * 10 * sz, ey = p.y + p.h - 50 * sz;
@@ -7806,10 +8127,10 @@ function rxZap() {
   if (!best) { G.shT = 0.12; return; }
   const tx = best.x + best.w / 2, ty = best.y + best.h / 2;
   G.beams.push({ x0: ex, y0: ey, x1: tx, y1: ty, t: 0 }); AU.rxZap();
-  best.st = 1; best.t = 0; G.pops++; fxAdd('pop', tx, best.y + 14); fxAdd('txt', tx, best.y - 20, 'Zap!');
+  best.st = 1; best.t = 0; G.pops++; fxAdd('pop', tx, best.y + 14); fxAdd('txt', tx, best.y - 20, 'Zap!'); rxFoeGift(best);
   G.shT = 0.45;
 }
-Object.assign(TESTAPI, { raceLevel, raceSteer, raceStep, raceDraw, raceFinish, rxZap });
+Object.assign(TESTAPI, { rxMore, rxFoeGift, raceLevel, raceSteer, raceStep, raceDraw, raceFinish, rxZap });
 
 /* [rx] levels 21 to 70: ten more lands, each with four levels and a boss level (called once, while FORMATS is built, so it only uses what is written inside it).
    New words a level can use: boss (who waits at the end), drumSkin / top / plat (how drums, floors and platforms look), indoor, fullMoon, padKind,
@@ -8010,26 +8331,26 @@ const RX_POW = {
   laser: { name: 'Laser Eyes', dur: 7, say: 'Laser eyes! Zap, zap, zap!', txt: 'Laser eyes!' }
 };
 const RX_POW_IDS = ['crystal', 'ice', 'cloud', 'meteor', 'laser'];
-/* the ten bosses: big, grumpy, harmless. Three bounces and each one turns into a happy friend. */
+/* the ten bosses: big, grumpy, harmless. Four bounces and each one turns into a happy friend. */
 const RX_BOSS = {
   pumpkin: { name: 'Snoozy', w: 176, h: 128, pat: 'snooze', hi: 'Snoozy the pumpkin is fast asleep! Bounce on him to wake him up!', yay: 'Snoozy is awake! Good morning, Snoozy!' },
-  crab: { name: 'Clicky', w: 184, h: 112, pat: 'scuttle', hi: 'Clicky the crab is grumpy! Bounce on his shell 3 times!', yay: 'That tickles! Clicky is happy now!' },
+  crab: { name: 'Clicky', w: 184, h: 112, pat: 'scuttle', hi: 'Clicky the crab is grumpy! Bounce on his shell 4 times!', yay: 'That tickles! Clicky is happy now!' },
   blob: { name: 'Glop', w: 164, h: 126, pat: 'hop', hi: 'Glop the lava blob is too hot! Bounce on him to cool him down!', yay: 'Ahh! Glop feels cool and happy!' },
   parrot: { name: 'Captain Squawk', w: 150, h: 136, pat: 'swoop', hi: 'Captain Squawk lost his cracker! Bounce on him when he lands!', yay: 'Squawk! Captain Squawk found his cracker!' },
-  ghost: { name: 'The Ghost King', w: 164, h: 146, pat: 'fade', hi: 'The Giggle Ghost King is very ticklish! Bounce on him 3 times!', yay: 'Hee hee hee! The Ghost King can not stop giggling!' },
+  ghost: { name: 'The Ghost King', w: 164, h: 146, pat: 'fade', hi: 'The Giggle Ghost King is very ticklish! Bounce on him 4 times!', yay: 'Hee hee hee! The Ghost King can not stop giggling!' },
   cloud: { name: 'Rumble', w: 196, h: 112, pat: 'rumble', hi: 'Rumble the cloud is grumpy! Bounce on him when he comes down!', yay: 'Rumble rained it all out! Now he is a happy, fluffy cloud!' },
-  robot: { name: 'Clank', w: 150, h: 150, pat: 'march', hi: 'Clank the robot is wound up too tight! Bounce on him 3 times!', yay: 'Beep boop! Clank wants to dance!' },
-  bumper: { name: 'Honk', w: 196, h: 112, pat: 'bumper', hi: 'Honk the bumper car is grumpy! Bounce on him 3 times!', yay: 'Honk honk! Honk wants to give you a ride!' },
-  jelly: { name: 'Blip', w: 164, h: 130, pat: 'orbit', hi: 'Blip the space jelly is hungry! Bounce on him 3 times!', yay: 'Yum! Blip got a star cookie!' },
-  dragon: { name: 'Sir Grumbles', w: 204, h: 150, pat: 'march', pat2: 'swoop', phases: 2, hi: 'Sir Grumbles the dragon lost his colours! Bounce on him 3 times!', mid: 'He is flying now! Bounce on him when he lands!', yay: 'Sir Grumbles has all his colours back! Hooray!' },
+  robot: { name: 'Clank', w: 150, h: 150, pat: 'march', hi: 'Clank the robot is wound up too tight! Bounce on him 4 times!', yay: 'Beep boop! Clank wants to dance!' },
+  bumper: { name: 'Honk', w: 196, h: 112, pat: 'bumper', hi: 'Honk the bumper car is grumpy! Bounce on him 4 times!', yay: 'Honk honk! Honk wants to give you a ride!' },
+  jelly: { name: 'Blip', w: 164, h: 130, pat: 'orbit', hi: 'Blip the space jelly is hungry! Bounce on him 4 times!', yay: 'Yum! Blip got a star cookie!' },
+  dragon: { name: 'Sir Grumbles', w: 204, h: 150, pat: 'march', pat2: 'swoop', phases: 2, hi: 'Sir Grumbles the dragon lost his colours! Bounce on him 4 times!', mid: 'He is flying now! Bounce on him when he lands!', yay: 'Sir Grumbles has all his colours back! Hooray!' },
   /* [v20] the bosses of the four oldest lands and of the three new ones */
-  snowman: { name: 'Chilly', w: 132, h: 160, pat: 'snooze', hi: 'Chilly the snowman is too cold! Bounce on him 3 times to warm him up!', yay: 'Chilly feels warm and happy now!' },
-  blocks: { name: 'Blocky', w: 124, h: 156, pat: 'march', hi: 'Blocky the block tower is wobbly! Bounce on him 3 times!', yay: 'Blocky stands tall and happy now!' },
-  ladybug: { name: 'Dotty', w: 172, h: 112, pat: 'scuttle', hi: 'Dotty the ladybug lost her spots! Bounce on her 3 times!', yay: 'Dotty has all her spots back!' },
-  drum: { name: 'Boomer', w: 160, h: 120, pat: 'hop', hi: 'Boomer the big drum is out of tune! Bounce on him 3 times!', yay: 'Boom, boom! Boomer sounds great now!' },
-  firefly: { name: 'Blinky', w: 160, h: 126, pat: 'fade', hi: 'Blinky the firefly lost his glow! Bounce on him 3 times!', yay: 'Blinky glows again! So bright!' },
-  pinwheel: { name: 'Twirly', w: 148, h: 150, pat: 'bumper', hi: 'Twirly the pinwheel can not stop spinning! Bounce on him 3 times!', yay: 'Twirly spins nice and slow now! Whee!' },
-  octo: { name: 'Inky', w: 172, h: 128, pat: 'orbit', hi: 'Inky the octopus is all tangled up! Bounce on him 3 times!', yay: 'Inky is untangled! Time to party!' }
+  snowman: { name: 'Chilly', w: 132, h: 160, pat: 'snooze', hi: 'Chilly the snowman is too cold! Bounce on him 4 times to warm him up!', yay: 'Chilly feels warm and happy now!' },
+  blocks: { name: 'Blocky', w: 124, h: 156, pat: 'march', hi: 'Blocky the block tower is wobbly! Bounce on him 4 times!', yay: 'Blocky stands tall and happy now!' },
+  ladybug: { name: 'Dotty', w: 172, h: 112, pat: 'scuttle', hi: 'Dotty the ladybug lost her spots! Bounce on her 4 times!', yay: 'Dotty has all her spots back!' },
+  drum: { name: 'Boomer', w: 160, h: 120, pat: 'hop', hi: 'Boomer the big drum is out of tune! Bounce on him 4 times!', yay: 'Boom, boom! Boomer sounds great now!' },
+  firefly: { name: 'Blinky', w: 160, h: 126, pat: 'fade', hi: 'Blinky the firefly lost his glow! Bounce on him 4 times!', yay: 'Blinky glows again! So bright!' },
+  pinwheel: { name: 'Twirly', w: 148, h: 150, pat: 'bumper', hi: 'Twirly the pinwheel can not stop spinning! Bounce on him 4 times!', yay: 'Twirly spins nice and slow now! Whee!' },
+  octo: { name: 'Inky', w: 172, h: 128, pat: 'orbit', hi: 'Inky the octopus is all tangled up! Bounce on him 4 times!', yay: 'Inky is untangled! Time to party!' }
 };
 /* every party style has its own look and its own tune; each land has a favourite */
 const RX_PARTIES = ['fireworks', 'balloons', 'disco', 'bubbles', 'rainbow', 'glow', 'robot', 'treasure'];
@@ -8114,7 +8435,7 @@ function rxArena(T, x) {
   const { L, F, ground, row } = T, D = RX_BOSS[F.bossK];
   ground(x, 1000); L.checks.push(x + 40); row(x + 90, GY - 56, 3, 56);
   const hx = x + 640;
-  L.boss = { k: F.bossK, d: D, w: D.w, h: D.h, x: hx - D.w / 2, y: GY - D.h, hx, x0: x + 420, x1: x + 890, ax: x, wall: x + 965, hits: 0, need: 3, phase: 1, t: 0, pt: 0, stun: 0, frz: 0, miss: 0, wait: 0, help: 0, seen: 0, happy: 0, ht: 0, fly: 0, dir: -1, fade: 0, sq: 0 };
+  L.boss = { k: F.bossK, d: D, w: D.w, h: D.h, x: hx - D.w / 2, y: GY - D.h, hx, x0: x + 420, x1: x + 890, ax: x, wall: x + 965, hits: 0, need: 4, phase: 1, t: 0, pt: 0, stun: 0, frz: 0, miss: 0, wait: 0, help: 0, seen: 0, happy: 0, ht: 0, fly: 0, dir: -1, fade: 0, sq: 0 };
   return x + 1000;
 }
 /* a foe of this world: ghosts float up and down and play peekaboo, bats fly over your head */
@@ -8332,7 +8653,7 @@ function rxBossHit(b) {
   fxAdd('txt', mx, b.y - 64, b.hits + '!'); AU.count(b.hits * 2 + (b.phase - 1) * 5); AU.boing(420, 180);
   if (b.k === 'ghost') AU.rxGiggle();
   if (b.hits < b.need) return;
-  if (b.d.phases === 2 && b.phase === 1) { b.phase = 2; b.hits = 0; b.need = 2; b.help = 0; b.pt = 2.6; b.stun = 1.3; fxAdd('txt', mx, b.y - 104, 'Up he goes!'); VO.say(b.d.mid, G.buddy); return; }
+  if (b.d.phases === 2 && b.phase === 1) { b.phase = 2; b.hits = 0; b.need = 3; b.help = 0; b.pt = 2.6; b.stun = 1.3; fxAdd('txt', mx, b.y - 104, 'Up he goes!'); VO.say(b.d.mid, G.buddy); return; }
   b.happy = 1; b.ht = 0; b.stun = 0; b.fly = 0; b.fade = 0; b.frz = 0; b.y = GY - b.h;
   for (const d of L.pads) if (d.boss) d.off = 1;
   AU.rxHappy(); for (let i = 0; i < 30; i++) fxAdd('conf', mx - 90 + Math.random() * 180, b.y - 40);
@@ -8351,10 +8672,10 @@ function rxBossStep(dt, prevB, vy) {
     const tx = b.hx - b.w / 2, ty = GY - b.h;
     b.x += Math.max(-170 * dt, Math.min(170 * dt, tx - b.x)); b.y += Math.max(-260 * dt, Math.min(260 * dt, ty - b.y));
     b.fly = Math.max(0, b.fly - dt * 2); b.fade = Math.max(0, b.fade - dt * 2);
-  } else { b.pt += dt; RX_PAT[b.phase === 2 && b.d.pat2 ? b.d.pat2 : b.d.pat](b, dt); }
-  /* help after three bumps, or after a while without a bounce */
+  } else { const k = 1.1 + 0.08 * b.hits + (b.phase === 2 ? 0.1 : 0); b.pt += dt * k; RX_PAT[b.phase === 2 && b.d.pat2 ? b.d.pat2 : b.d.pat](b, dt * k); }   /* [v21] a bit quicker after every bounce */
+  /* help after five bumps, or after a while without a bounce */
   b.wait += dt;
-  if (!b.help && (b.miss >= 3 || b.wait > (lit ? 14 : 22))) {
+  if (!b.help && (b.miss >= 5 || b.wait > (lit ? 18 : 26))) {
     b.help = 1;
     if (!L.pads.some(d => d.boss)) {
       const g = rxG(L.f, lit), h = b.h + 85, v0 = Math.sqrt(2 * g * h), tl = (v0 + Math.sqrt(v0 * v0 - 2 * g * b.h)) / g, px = b.hx - 240 * tl - 2;
@@ -9114,7 +9435,7 @@ function rxBossDraw(c, t, vis) {
   c.restore();
   if (happy) { c.fillStyle = '#FF6FAE'; for (let q = 0; q < 3; q++) { const v = (b.ht * 0.7 + q / 3) % 1; c.globalAlpha = 1 - v; c.beginPath(); const hx = mx - 50 + q * 50, hy = b.y - 30 - v * 70; c.moveTo(hx, hy + 9); c.bezierCurveTo(hx - 16, hy - 3, hx - 8, hy - 14, hx, hy - 5); c.bezierCurveTo(hx + 8, hy - 14, hx + 16, hy - 3, hx, hy + 9); c.fill(); } c.globalAlpha = 1; return; }
   if (!b.seen) return;
-  /* three little faces show how many bounces are done */
+  /* little faces show how many bounces are done */
   for (let i = 0; i < b.need; i++) {
     const x = mx + (i - (b.need - 1) / 2) * 44, y = b.y - 42 - (b.k === 'ghost' ? 40 : b.k === 'robot' || b.k === 'jelly' ? 28 : b.k === 'bumper' ? 14 : 0), on = i < b.hits;
     c.fillStyle = on ? '#FFE14D' : 'rgba(255,255,255,.85)'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); circ(c, x, y, 16); c.fill(); c.stroke();
