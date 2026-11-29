@@ -1,14 +1,18 @@
 /* Sprunky's offline cache. The game page is fetched fresh when there is internet (so updates arrive) and from the cache when there is not. */
-const V = 'sprunkys-v14';
+const V = 'sprunkys-v15', VV = 'sprunkys-voices';
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-const BIG = ['voice-alice.json', 'voice-alice.mp3', 'voice-carter.json', 'voice-carter.mp3'];
+const BIG = ["voice-alice-ca09b89c.json", "voice-alice-ca09b89c.mp3", "voice-maya-67fd3079.json", "voice-maya-67fd3079.mp3", "voice-carter-0fa6f971.json", "voice-carter-0fa6f971.mp3"];
 const box = () => caches.open(V);
 self.addEventListener('install', e => {
-  /* the small files must all arrive; the voice files are tried here too and, if that fails, saved the first time the game asks for them */
-  e.waitUntil(box().then(c => c.addAll(CORE).then(() => c.addAll(BIG).catch(() => {}))).then(() => self.skipWaiting()));
+  /* the small files must all arrive (the voice files have a cache of their own: see below) */
+  e.waitUntil(box().then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sprunkys-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  /* old page caches go. The voice cache stays, minus the voice files this version no longer uses; then the missing voices are fetched,
+     one after another (a voice that fails here is saved the first time the game asks for it). */
+  const voices = () => caches.open(VV).then(c => c.keys().then(ks => Promise.all(ks.filter(r => !BIG.includes(r.url.split('/').pop())).map(r => c.delete(r))))
+    .then(() => BIG.reduce((pr, f) => pr.then(() => c.match(f)).then(r => r || c.add(f)).catch(() => {}), Promise.resolve())));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sprunkys-') && k !== V && k !== VV).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(voices));
 });
 const store = (key, res) => {
   if (!res || !(res.ok || res.type === 'opaque')) return Promise.resolve();
@@ -32,11 +36,13 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  /* everything else (voice files, icons, fonts): the saved copy first */
-  e.respondWith(box().then(c => c.match(req, { ignoreSearch: own })).then(r => {
+  /* everything else (voice files, icons, fonts): the saved copy first. Voice files live in their own cache. */
+  const voice = own && /[/]voice-[^/]*[.](mp3|json)$/.test(url.pathname), where = voice ? caches.open(VV) : box();
+  e.respondWith(where.then(c => c.match(req, { ignoreSearch: own })).then(r => {
     if (r) return r;
     const ask = url.hostname === 'fonts.googleapis.com' && req.mode === 'no-cors' ? new Request(req.url, { mode: 'cors', credentials: 'omit' }) : req;
-    const net = fetch(ask).then(res => ({ res, w: store(req.url, res) }));
+    const keep = res => (voice ? (res.ok ? where.then(c => c.put(req.url, res.clone())).catch(() => {}) : Promise.resolve()) : store(req.url, res));
+    const net = fetch(ask).then(res => ({ res, w: keep(res) }));
     e.waitUntil(net.then(x => x.w).catch(() => {}));
     return net.then(x => x.res);
   }));
