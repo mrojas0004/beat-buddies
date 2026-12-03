@@ -1,7 +1,7 @@
 /* Sprunky's offline cache. The game page is fetched fresh when there is internet (so updates arrive) and from the cache when there is not. */
-const V = 'sprunkys-v15', VV = 'sprunkys-voices';
+const V = 'sprunkys-v16', VV = 'sprunkys-voices';
 const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-const BIG = ["voice-alice-ca09b89c.json", "voice-alice-ca09b89c.mp3", "voice-maya-67fd3079.json", "voice-maya-67fd3079.mp3", "voice-carter-0fa6f971.json", "voice-carter-0fa6f971.mp3"];
+const BIG = ["voice-alice-ca09b89c.json", "voice-alice-ca09b89c.mp3", "voice-maya-67fd3079.json", "voice-maya-67fd3079.mp3", "voice-carter-0fa6f971.json", "voice-carter-0fa6f971.mp3", "voice-frank-b9decf78.json", "voice-frank-b9decf78.mp3", "voice-samuel-9eef39f5.json", "voice-samuel-9eef39f5.mp3"];
 const box = () => caches.open(V);
 self.addEventListener('install', e => {
   /* the small files must all arrive (the voice files have a cache of their own: see below) */
