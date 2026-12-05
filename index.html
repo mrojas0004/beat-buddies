@@ -2781,12 +2781,18 @@ const applyTempo = () => document.documentElement.style.setProperty('--beat', (6
 let SCREEN = 'start';
 
 const AU = {
-  ctx: null, layers: {}, ducked: false, timer: null, step: 0, next: 0,
+  ctx: null, layers: {}, ducked: false, timer: null, step: 0, next: 0, wN: 0,
   init() {
     if (this.ctx) { if (this.ctx.state !== 'running') { try { this.ctx.resume().catch(() => {}); } catch (e) {} } return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    const c = this.ctx = new C();
+    this.build(new C());
+    setTimeout(() => { VP.load(); if (!RV.tok) RV.use(RV.want()); }, 0);
+  },
+  /* [v24] the sound engine and its mixer (also used to replace a stuck engine) */
+  build(c) {
+    this.ctx = c; this.stale = false; this.layers = {};
     try { const pr = c.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    c.onstatechange = () => { if (c === this.ctx && (c.state === 'interrupted' || c.state === 'closed')) this.stale = true; };
     const comp = this.comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.connect(c.destination);
     this.out = c.createGain(); this.out.gain.value = 0.9; this.out.connect(comp);
     this.music = c.createGain(); this.music.gain.value = 0; this.music.connect(this.out);
@@ -2795,7 +2801,39 @@ const AU = {
     const len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.nbuf = buf;
-    setTimeout(() => { VP.load(); if (!RV.tok) RV.use(RV.want()); }, 0);
+  },
+  /* [v24] every touch: an engine iOS has broken is replaced; a sleeping one is woken, and replaced on the next touch if it stays asleep.
+     act = a touch iOS lets start sound (finger lifted, click, key); a finger going down only wakes. */
+  heal(act) {
+    const c = this.ctx; if (!c) return;
+    if (act && (this.stale || c.state === 'interrupted' || c.state === 'closed') && !(performance.now() - (this.rebuiltAt || 0) < 1000)) { this.rebuild(); return; }
+    if (c.state !== 'running') {
+      try { const pr = c.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+      clearTimeout(this.healT); this.healT = setTimeout(() => { if (this.ctx === c && c.state !== 'running') this.stale = true; }, 500);
+    }
+  },
+  /* [v24] an engine that says "running" while its clock stands still is broken too (checked by the music timer) */
+  watch() {
+    const c = this.ctx, now = performance.now(); if (!c || document.hidden) { this.wT = 0; return; }
+    if (c.state !== 'running') { this.wT = 0; return; }
+    if (!this.wT || c.currentTime !== this.wC) { this.wT = now; this.wC = c.currentTime; return; }
+    if (now - this.wT > 1500) { this.stale = true; this.wT = 0; }
+  },
+  rebuild() {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const old = this.ctx, live = !!old && old.state === 'running';
+    const shut = () => { if (old) { try { old.close().catch(() => {}); } catch (e) {} } };
+    if (old) old.onstatechange = null;
+    /* a broken engine goes at once (iOS allows only a few at a time); one that still runs is closed a little later, so a line it is saying can finish */
+    if (!live) shut();
+    let c = null; try { c = new C(); } catch (e) { if (live) { shut(); try { c = new C(); } catch (x) {} } }
+    if (!c) { this.stale = true; return; }
+    this.rebuiltAt = performance.now(); this.build(c); this.fixes = (this.fixes || 0) + 1;
+    if (live) setTimeout(shut, 4000);
+    VP.out = this.ctx.createGain(); VP.out.gain.value = 2; VP.out.connect(this.comp);
+    RV.out = null; RV.cache.clear(); RV.mode = 'wa'; RV.bad = 0; RV.elBad = 0;
+    if (RV.el) { try { RV.el.pause(); } catch (e) {} RV.el = null; } RV.elOn = false; RV.unlocked = false; RV.unlock();
+    this.next = this.ctx.currentTime + 0.12; this.ducked = false; this.apply();
   },
   /* wake the sound engine: resolves true once it runs, false when it is still asleep after a third of a second.
      (On an iPad its state can be "suspended" or "interrupted" after the game was left, the screen locked or the device voice spoke.) */
@@ -2825,6 +2863,7 @@ const AU = {
     this.timer = setInterval(() => this.tick(), 25);
   },
   tick() {
+    if (performance.now() - this.wN > 500) { this.wN = performance.now(); this.watch(); }
     const c = this.ctx; if (!c || c.state !== 'running') return;
     const spb = 60 / bpmNow() / 4;
     if (this.next < c.currentTime - 0.05) this.next = c.currentTime + 0.03;
@@ -3301,7 +3340,7 @@ const RV = {
       if (!alive()) return 0;
       if (!awake) throw new Error('sound engine ' + (AU.ctx ? AU.ctx.state : 'missing'));
       const d = this.play(buf, e, cold ? 0.14 : 0.03, rate); this.stat.wa++; this.via = 'wa'; this.bad = 0; return d;
-    }).catch(x => { this.note(x); if (++this.bad >= 3) { this.mode = 'el'; this.elBad = 0; } return backup(); });
+    }).catch(x => { this.note(x); if (/sound engine/.test(String(x && x.message))) AU.stale = true; if (++this.bad >= 3) { this.mode = 'el'; this.elBad = 0; } return backup(); });
   },
   /* an iPad only lets a sound player start after a touch: the first touch plays a moment of silence on the backup player, which makes it usable later */
   unlock() {
@@ -9977,15 +10016,16 @@ function boot() {
 
   if (VO.ok) { VO.pick(); try { speechSynthesis.addEventListener('voiceschanged', () => VO.pick()); } catch (e) {} }
   /* an iPad puts the sound engine to sleep when the game is left, the screen locks or the device voice speaks; any touch wakes it */
-  ['pointerdown', 'touchend', 'keydown'].forEach(tp => document.addEventListener(tp, () => {
-    if (AU.ctx && AU.ctx.state !== 'running') { try { AU.ctx.resume().catch(() => {}); } catch (e) {} }
-    if (AU.ctx) RV.unlock();
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(tp => document.addEventListener(tp, () => {
+    if (AU.ctx) { AU.heal(tp !== 'pointerdown'); RV.unlock(); }
   }, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', () => {
     if (!AU.ctx) return;
-    if (document.hidden) { AU.ctx.suspend().catch(() => {}); VO.stop(); G.keys = { l: false, r: false, j: false }; }
-    else { AU.ctx.resume().catch(() => {}); if (R && R.busy && R.go && SCREEN === 'play') R.go(); }
+    if (document.hidden) { AU.away = performance.now(); AU.ctx.suspend().catch(() => {}); VO.stop(); G.keys = { l: false, r: false, j: false }; }
+    else { AU.ctx.resume().catch(() => {}); if (AU.away) AU.stale = true; AU.away = 0; if (R && R.busy && R.go && SCREEN === 'play') R.go(); }
   });
+  /* [v24] the game came back from the iPad's memory (back/forward cache): the next touch brings a fresh engine */
+  window.addEventListener('pageshow', e => { if (e.persisted && AU.ctx) AU.stale = true; });
   applyTempo();
   window.SPRUNKYS = Object.assign(TESTAPI, { VSAMP, playSample, RV, RVOICES, recLines, lettersStepQ, numbersStepQ, STEPS, LWORDS, LSND, LN, ABC, stepIx, setStep, enterWorld, WORLDS, startWorld, setExplore, begin, openParents, encodePic, openRun, startRun, makeLevel, runStep, runDraw, G, S, VO, VP, GEN, FORMATS, renderRunMap, openRunners, runnerB, mapArt, PAL, offerDone, resumeRound, showLearn, hintTap, learnItems, SAY, COUNTRIES, RIVERS, CONT, OCEAN, BUDDIES, buddySVG, AU, setSong, gainRunStar, show, tryGate, finishRound, rvTest, ZONES, ROUND_HOOKS, RUN_GATE, learnMapShow, learnMapMount, BAND_BG, bandBgShow, bandBgNow: () => bandBgNow, round: () => R });
 }
