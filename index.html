@@ -475,13 +475,7 @@ input{-webkit-user-select:text;user-select:text}
 .rc svg{width:44%;height:44%}
 .rc.on{transform:translateY(3px);background:#fff;box-shadow:0 2px 0 rgba(30,20,80,.3)}
 .rc.jump{width:clamp(100px,12vw,132px);height:clamp(100px,12vw,132px);background:rgba(255,210,63,.95);font:700 clamp(20px,1.4vw + 12px,28px)/1 var(--f-display)}
-.run-ctl.race .rc-move{visibility:visible;width:100%;justify-content:space-between}
-.run-ctl.race .rc.jump,.run-ctl.race .rc.ice,.run-ctl.race.racedone{display:none}
-.run-ctl.race .rc-move .rc{width:clamp(100px,12vw,132px);height:clamp(100px,12vw,132px);background:rgba(255,210,63,.95)}
-.run-ctl.race .rc-move .rc.on{background:#FFF0A8}
-.run-ctl.race.rcgo .rc-move .rc{animation:rcpulse .9s ease-in-out infinite}
-@keyframes rcpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-@media (prefers-reduced-motion:reduce){.run-ctl.race.rcgo .rc-move .rc{animation:none}}
+.run-ctl.race{display:none}
 .run-panel{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,16,60,.35);padding:16px;overflow-y:auto}
 .run-card{background:var(--surface);color:var(--ink);border-radius:30px;padding:18px 22px 22px;max-width:540px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;
   box-shadow:0 10px 0 var(--shadow);animation:popin .45s cubic-bezier(.3,1.5,.5,1)}
@@ -7895,7 +7889,7 @@ function startRun(id, fmtId) {
   Object.assign(G, { trail: [], rainT: 0.6, pn: 0, notes: 0, sup: 0, pops: 0, t: 0, acc: 0, done: false, shown: false, endT: 0, fx: [], cam: 0, camY: 0, falls: {}, party: false, crowd: [], fwT: 0, fwN: 0, jq: 0, hud: 1, keys: { l: false, r: false, j: false } });
   const rxTell = rxStart(F);
   $('#runPick').hidden = true; $('#runEnd').hidden = true; $('#runMap').hidden = true;
-  $('#runCtl').classList.toggle('auto', G.auto); $('#runCtl').classList.toggle('race', !!F.race); $('#runCtl').classList.remove('racedone'); $('#runCtl').classList.toggle('rcgo', !!F.race);
+  $('#runCtl').classList.toggle('auto', G.auto); $('#runCtl').classList.toggle('race', !!F.race);
   $('#rcJ').textContent = F.flap ? (F.balloon ? 'Float!' : F.rocket ? 'Blast!' : F.wings ? 'Flap!' : 'Swim!') : 'Jump!';
   G.img = null; runnerImage(b).then(im => { if (G.buddy === b) G.img = im; });
   const rt = G.runTok = (G.runTok || 0) + 1;
@@ -8018,7 +8012,6 @@ function raceSteer(dir) {
 }
 function raceStep(dt) {
   const R = G.rc; G.t += dt;
-  { const h = R.d < R.top * 6; if (h !== R.hint) { R.hint = h; $('#runCtl').classList.toggle('rcgo', h); } }
   R.v = Math.min(R.top, R.v + (R.v < R.top * 0.5 ? 15 : 8) * dt); R.d += R.v * dt;
   R.pos += (R.lane - R.pos) * Math.min(1, dt * 11);
   if (R.inv > 0) R.inv -= dt;
@@ -8043,7 +8036,7 @@ function raceStep(dt) {
 /* over the finish line: out of the car and off to the friend (the ordinary end of a level follows: the party, the fireworks, the card) */
 function raceFinish() {
   const p = G.p, L = G.lv, vw = G.W / G.sc;
-  G.race = 0; G.auto = true; G.keys = { l: false, r: false, j: false }; G.jq = 0; $('#runCtl').classList.add('racedone');
+  G.race = 0; G.auto = true; G.keys = { l: false, r: false, j: false }; G.jq = 0;
   p.x = L.goal - 470; p.y = GY - p.h; p.vx = 200; p.vy = 0; p.on = true; p.face = 1;
   G.cam = Math.max(0, Math.min(L.w - vw, p.x - vw * 0.36)); G.camY = 0;
   AU.rxWhoosh(); for (let i = 0; i < 24; i++) fxAdd('conf', p.x + Math.random() * 300, GY - 260);
@@ -8179,6 +8172,15 @@ function raceDraw() {
     const u = R.say.t / 1.1; c.globalAlpha = 1 - u * u; c.font = '700 34px Fredoka, Nunito, sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = INK; c.fillStyle = '#fff';
     c.strokeText(R.say.txt, carX, carY - 200 * k0 - u * 50); c.fillText(R.say.txt, carX, carY - 200 * k0 - u * 50); c.globalAlpha = 1;
   }
+  /* which side to tap: two big round arrows (bright at the start and on every tap) */
+  const early = R.d < R.top * 6 && !G.done, pulse = 0.5 + 0.5 * Math.sin(t * 6);
+  for (const sd of [-1, 1]) {
+    const ax = cx + sd * (vw / 2 - 62), ay = hy + (vh - hy) * 0.4, hot = R.tap && R.tap.dir === sd, r = 40 + (early ? pulse * 6 : 0) + (hot ? 8 : 0);
+    c.globalAlpha = hot ? 0.95 : early ? 0.62 + pulse * 0.3 : 0.36;
+    c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); circ(c, ax, ay, r); c.fill(); c.stroke();
+    c.fillStyle = hot ? '#FF5C7A' : INK; c.beginPath(); c.moveTo(ax + sd * 18, ay); c.lineTo(ax - sd * 10, ay - 18); c.lineTo(ax - sd * 10, ay + 18); c.closePath(); c.fill();
+  }
+  c.globalAlpha = 1;
   /* how far it is to the finish line */
   const bw = Math.min(230, vw * 0.3), bx = vw - bw - 46, by = 36, u = Math.max(0, Math.min(1, R.d / R.len));
   c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 16; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + bw, by); c.stroke();
@@ -9900,9 +9902,7 @@ function boot() {
   const cvIds = new Set();
   const hold = (el, key) => {
     const ids = new Set();
-    const on = e => { e.preventDefault(); if (G.cd) return;
-      if (G.rc) { if (G.race && key !== 'j') { raceSteer(key === 'l' ? -1 : 1); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); } return; }
-      if (key === 'j' && !G.keys.j) G.jq = 0.14; ids.add(e.pointerId); G.keys[key] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) {} };
+    const on = e => { e.preventDefault(); if (G.cd) return; if (key === 'j' && !G.keys.j) G.jq = 0.14; ids.add(e.pointerId); G.keys[key] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) {} };
     const off = e => { ids.delete(e.pointerId); if (ids.size) return; G.keys[key] = key === 'j' && cvIds.size > 0; el.classList.remove('on'); };
     el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
     el.addEventListener('contextmenu', e => e.preventDefault());
