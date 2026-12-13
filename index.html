@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-<style>
+<style id="maincss">
 /* Layout: a toy bandstand. Marquee strip on top, the host buddy and their speech bubble, a music-staff progress bar, then one big play area. */
 :root{
   --bg:#EEF4FF; --surface:#FFFFFF; --ink:#1E2250; --muted:#5A6190; --line:#C7D6F2;
@@ -1251,6 +1251,12 @@ body[data-w="story"]{--w1:#3D2C9E;--w2:#8A4FE0;--w3:#FF9E80}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<style id="lockcss">
+/* [v26] the iPad is held upright: the whole game is turned a quarter so that it still reads the long way (see lockApply) */
+html.lockp,html.lockp body{overflow:hidden}
+html.lockp body{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+@supports (width:100dvh){html.lockp body{width:100dvh}}
+</style>
 
 <div id="bandbg" aria-hidden="true"><i></i><i></i></div>
 <div id="bgfx" aria-hidden="true"><div class="rays"></div></div>
@@ -1433,6 +1439,58 @@ const ROUND_LEN = 8, KC_LEN = 10, roundLen = w => (w === 'countries' ? KC_LEN : 
    TESTAPI: names for the test harness (window.SPRUNKYS). SHOW_HOOKS: f(screenName) after every screen change.
    HOME_TILES: functions that return the HTML of one extra home tile (<button class="tile" data-w="ID">). TILE_OPEN[ID]: what a tap on that tile does. */
 const TESTAPI = {}, SHOW_HOOKS = [], HOME_TILES = [], TILE_OPEN = {};
+/* [v26] The picture stays the long way. A web page cannot lock an iPad's screen, so when the iPad is held upright the whole game
+   is turned a quarter (html.lockp) and laid out for the long way: in the style sheet, width and height trade places (vw/vh, the
+   @media sizes, the safe edges). Held the long way, nothing here is active. LR and LP give a box and a finger position in the
+   game's own (long way) picture; all code that reads the glass goes through them. */
+const LOCK = { on: false, css: null, force: null };
+const LR = el => { const r = el.getBoundingClientRect(); return LOCK.on ? { left: r.top, top: innerWidth - r.right, width: r.height, height: r.width, right: r.bottom, bottom: innerWidth - r.left } : r; };
+const LP = e => (LOCK.on ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY });
+const vpW = () => (LOCK.on ? innerHeight : innerWidth), vpH = () => (LOCK.on ? innerWidth : innerHeight);
+/* from the glass into an SVG picture (a map, a letter to trace): the same as getScreenCTM(), but right when the game is turned too */
+function svgCTM(el) {
+  const me = el.getScreenCTM(); if (!LOCK.on || !me) return me;
+  let root = el.ownerSVGElement || el; while (root.ownerSVGElement) root = root.ownerSVGElement;
+  const mr = root.getScreenCTM(); let V = root.getCTM();
+  if (!mr) return me;
+  if (!V) { const vb = root.viewBox.baseVal, w = root.clientWidth, h = root.clientHeight, k = vb && vb.width ? Math.min(w / vb.width, h / vb.height) : 1; V = root.createSVGMatrix().translate(vb && vb.width ? (w - vb.width * k) / 2 - vb.x * k : 0, vb && vb.width ? (h - vb.height * k) / 2 - vb.y * k : 0).scale(k); }
+  const r = LR(root), cs = getComputedStyle(root);
+  return root.createSVGMatrix().translate(r.left + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0), r.top + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.paddingTop) || 0)).multiply(V).multiply(mr.inverse().multiply(me));
+}
+function lockSwap(css) {
+  return css
+    .replace(/@media[^{]+\{/g, m => m.replace(/(min|max)-(width|height|aspect-ratio)\s*:\s*([^)]+)\)/g, (x, mm, dim, val) => (dim === 'aspect-ratio' ? `${mm === 'min' ? 'max' : 'min'}-aspect-ratio:${val.split('/').reverse().join('/')})` : `${mm}-${dim === 'width' ? 'height' : 'width'}:${val})`)))
+    .replace(/(\d*\.?\d+)([dsl]?v)([wh])\b/g, (x, n, v, d) => n + v + (d === 'w' ? 'h' : 'w'))
+    .replace(/safe-area-inset-(top|right|bottom|left)/g, (x, s) => 'safe-area-inset-' + { top: 'right', left: 'top', right: 'bottom', bottom: 'left' }[s]);
+}
+/* only on a tablet with a touch screen that is held upright (a phone keeps its own upright layout; a computer window is left alone) */
+function lockWant() {
+  if (LOCK.force != null) return !!LOCK.force;
+  try {
+    if (!(navigator.maxTouchPoints > 0) || Math.min(screen.width, screen.height) < 600 || !(innerHeight > innerWidth)) return false;
+    const so = screen.orientation;
+    if (so && typeof so.type === 'string') return so.type.indexOf('portrait') === 0;
+    if (typeof window.orientation === 'number') return window.orientation % 180 === 0;
+    return matchMedia('(orientation: portrait)').matches;
+  } catch (e) { return false; }
+}
+function lockApply() {
+  const on = lockWant(); if (on === LOCK.on) return;
+  const st = document.getElementById('maincss'); if (!st) return;
+  LOCK.on = on;
+  if (on) { LOCK.css = st.textContent; st.textContent = lockSwap(LOCK.css); } else if (LOCK.css != null) { st.textContent = LOCK.css; LOCK.css = null; }
+  document.documentElement.classList.toggle('lockp', on);
+}
+function lockInit() {
+  const again = () => { lockApply(); setTimeout(lockApply, 80); setTimeout(lockApply, 350); };
+  window.addEventListener('resize', again, true); window.addEventListener('orientationchange', again, true);
+  try { if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', again); } catch (e) {}
+  /* where the device lets a page lock the screen for real, ask for that too (an iPad says no: the turning above does the job there) */
+  const ask = () => { try { const pr = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} };
+  ask(); document.addEventListener('pointerdown', ask, { once: true, capture: true, passive: true });
+  lockApply();
+}
+TESTAPI.LOCK = LOCK; TESTAPI.lockApply = lockApply; TESTAPI.LR = LR; TESTAPI.LP = LP; TESTAPI.svgCTM = svgCTM; TESTAPI.lockSwap = lockSwap;
 /* ROUND_HOOKS: f(worldId, starsGot, total) when a learning round (or a story with its questions) is finished.
    RUN_GATE.canStart(levelIndex): return false to stop a Jump Jam level from starting. RUN_GATE.onEnd(): after the end card of a level is filled in. */
 const ROUND_HOOKS = [], RUN_GATE = { canStart: null, onEnd: null };
@@ -1825,8 +1883,8 @@ function mountMap(parent, o) {
 }
 /* what is under the finger: { type: 'land' | 'ocean' | 'lake' | 'river', id, k: the country code on land, x, y: map spot, px: screen pixels per map unit } */
 function hitInfo(e, svg) {
-  const m = svg.getScreenCTM(); if (!m) return null;
-  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  const m = svgCTM(svg); if (!m) return null;
+  const p = svg.createSVGPoint(), c0 = LP(e); p.x = c0.x; p.y = c0.y;
   const q = p.matrixTransform(m.inverse());
   const wx = ((q.x % 1000) + 1000) % 1000, lon = wx * 360 / 1000 - 180, lat = 90 - q.y * 180 / 500, t = e.target;
   const base = { x: q.x, y: q.y, px: Math.abs(m.a) || 1 };
@@ -4028,7 +4086,7 @@ function hintTap() {
 }
 function nextQ() { R.i++; if (R.i >= R.qs.length) finishRound(); else renderQ(false); }
 function flyStar() {
-  const from = $('#host').getBoundingClientRect(), to = $('#starPill').getBoundingClientRect();
+  const from = LR($('#host')), to = LR($('#starPill'));
   const s = document.createElement('div'); s.className = 'flystar'; s.innerHTML = ICON.star;
   const fx = from.left + from.width / 2 - 20, fy = from.top + from.height / 2 - 20;
   s.style.left = fx + 'px'; s.style.top = fy + 'px'; document.body.appendChild(s);
@@ -4367,7 +4425,7 @@ function lxTrace(host, chars, o = {}) {
     if (s.p >= s.pts.length - 3) finish(s);
     return true;
   };
-  const toG = (s, e) => { const m = s.g.getScreenCTM(); if (!m) return null; const p = s.svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; };
+  const toG = (s, e) => { const m = svgCTM(s.g); if (!m) return null; const p = s.svg.createSVGPoint(), c0 = LP(e); p.x = c0.x; p.y = c0.y; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; };
   const poke = () => { const s = cur(); if (!s) return; s.dt.classList.remove('poke'); void s.dt.getBoundingClientRect(); s.dt.classList.add('poke'); };
   const lead = () => { const s = cur(); if (s && !T.done && T.ptr != null && s.svg === T.cap && s.p > 0) star(s, s.p + 5); else star(null); };
   const down = e => {
@@ -4838,7 +4896,7 @@ function lxShow(i, first) {
   const it = L.items[i], fl = lxFlat(L), at = fl.indexOf(it), nx = L.items[i + 1];
   it.ok = false; yourTurn(false);
   const lv = $('#lvis'); lv.dataset.st = it.st || ''; lv.innerHTML = it.vis;
-  $('#qFb').textContent = innerWidth < 600 ? '' : it.tip || 'Tap the arrows to see each one. When you are ready, tap Quiz!';
+  $('#qFb').textContent = vpW() < 600 ? '' : it.tip || 'Tap the arrows to see each one. When you are ready, tap Quiz!';
   $('#learn').innerHTML = `<button class="lr-nav" type="button" data-go="-1" aria-label="Go back one">◀</button>
 <div class="lr-card"><div class="lr-name">${esc(it.name)}</div>
 <div class="lr-say">${it.sayHtml || ''}</div><div class="lr-fact">${esc(it.text || '')}</div>
@@ -4954,7 +5012,7 @@ function hideResults() { $('#results').hidden = true; VO.stop(); }
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = $('#confetti'), ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+  const W = cv.width = vpW() * dpr, H = cv.height = vpH() * dpr;
   const P = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: -Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 5 * dpr, vy: (2 + Math.random() * 4) * dpr,
     r: (5 + Math.random() * 7) * dpr, c: pick(BUDDIES).color, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3 }));
   const t0 = performance.now();
@@ -5855,7 +5913,7 @@ const ST_FX = {
 function stFx(name, el) {
   const F = ST_FX[name] || ST_FX.boing, sc = $('#stScene'); stSfx(F.snd);
   if (!F.n || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const r = el.getBoundingClientRect(), R0 = sc.getBoundingClientRect(), u = R0.width / 100, cx = r.left + r.width / 2 - R0.left, cy = r.top + r.height / 2 - R0.top, made = [];
+  const r = LR(el), R0 = LR(sc), u = R0.width / 100, cx = r.left + r.width / 2 - R0.left, cy = r.top + r.height / 2 - R0.top, made = [];
   for (let i = 0; i < F.n; i++) {
     const a = Math.random() * Math.PI * 2, sp = (10 + Math.random() * 14) * u; let dx = Math.cos(a) * sp, dy = Math.sin(a) * sp, x = cx, y = cy;
     if (F.mode === 'fall') { x = cx + (Math.random() - 0.5) * r.width * 0.8; y = cy + r.height * 0.2; dx = (Math.random() - 0.5) * 6 * u; dy = (14 + Math.random() * 16) * u; }
@@ -5932,10 +5990,10 @@ function stMount() {
   });
   /* a swipe turns the page, like a real book */
   const fit = $('#stFit'); let sx = null, sy = 0;
-  fit.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  fit.addEventListener('pointerdown', e => { const c = LP(e); sx = c.x; sy = c.y; });
   fit.addEventListener('pointercancel', () => { sx = null; });
   fit.addEventListener('pointerup', e => {
-    if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (sx == null) return; const c = LP(e), dx = c.x - sx, dy = c.y - sy; sx = null;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { ST.swiped = Date.now(); if (dx < 0) stNext(); else stPrev(); }
   });
   $('#stAnswers').addEventListener('click', e => { const b = e.target.closest('.st-ans'); if (b) stAnswer(b); });
@@ -6067,7 +6125,7 @@ function stAsk() {
 }
 function stCheer(sel, cls = 'cheer') { const b = $(sel + ' .buddy'); if (!b) return; b.classList.remove('cheer', 'oops'); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), 800); }
 function stFlyStar(from) {
-  const a = from.getBoundingClientRect(), to = $('#starPill').getBoundingClientRect(), s = document.createElement('div');
+  const a = LR(from), to = LR($('#starPill')), s = document.createElement('div');
   const fx = a.left + a.width / 2 - 20, fy = a.top + a.height / 2 - 20;
   s.className = 'flystar'; s.innerHTML = ICON.star; s.style.left = fx + 'px'; s.style.top = fy + 'px'; document.body.appendChild(s);
   requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${to.left + 8 - fx}px, ${to.top + 2 - fy}px) scale(.7) rotate(220deg)`; }));
@@ -6208,7 +6266,7 @@ function maBar(secs) {
 /* cells as big as the stage allows: ARC.fit = [columns, rows] of the picture that is shown */
 function maFit(cols, rows) {
   if (cols) ARC.fit = [cols, rows]; if (!ARC.fit) return;
-  const st = $('#maStage'), r = st.getBoundingClientRect(), gap = 10, [c, n] = ARC.fit;
+  const st = $('#maStage'), r = LR(st), gap = 10, [c, n] = ARC.fit;
   const cs = Math.floor(Math.max(44, Math.min((r.width - gap * (c - 1) - 8) / c, (r.height - gap * (n - 1) - 8) / n, 196)));
   st.style.setProperty('--cs', cs + 'px');
 }
@@ -6389,6 +6447,7 @@ ${rv ? '<div class="par-btns"><button class="chip" type="button" id="rvTest">Tes
 <div class="par-btns"><button class="chip" type="button" id="vTest">Hear the buddies</button><button class="chip" type="button" id="vTestCount">Hear the counting</button></div></div>
 <div class="par-sec"><h3>Games and jokes</h3>
 <label class="tgl"><input type="checkbox" id="setRun"${S.runOn !== false ? ' checked' : ''}> Jump Jam map: a new level opens for every ${RUN_NEED} stars (open levels can be played again any time)</label>
+<label class="tgl"><input type="checkbox" id="setRunAuto"${S.runAuto !== false ? ' checked' : ''}> Jump Jam, Little Explorer: the runner runs by himself (switch this off and he only moves while Left or Right is held)</label>
 <div class="par-btns"><button class="chip" type="button" id="giveRun">Open 1 more level</button><span class="par-mini" id="runCount">Levels open: ${S.runOpen || 0} of ${FORMATS.length}</span></div>
 ${jmParRow()}
 <label class="tgl"><input type="checkbox" id="setKcAll"${S.kcAll ? ' checked' : ''}> Countries: every continent is open (when off, ${kcNeed(KC_LEN)} of ${KC_LEN} stars in one continent open the next)</label>
@@ -6989,11 +7048,11 @@ function jmTap(e) {
   v.addEventListener('pointerdown', e => {
     if (JM.raf) { clearTimeout(JM.raf); JM.raf = 0; }
     if (e.button > 0) return;
-    d = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: v.scrollLeft, sy: v.scrollTop, on: false };
+    d = { id: e.pointerId, x: LP(e).x, y: LP(e).y, sx: v.scrollLeft, sy: v.scrollTop, on: false };
   });
   v.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    const dx = LP(e).x - d.x, dy = LP(e).y - d.y;
     if (!d.on && Math.hypot(dx, dy) < 8) return;
     if (!d.on) { d.on = true; v.classList.add('drag'); try { v.setPointerCapture(d.id); } catch (x) {} }
     e.preventDefault(); v.scrollLeft = d.sx - dx; v.scrollTop = d.sy - dy; JM.dragT = performance.now();
@@ -7201,7 +7260,13 @@ const JM_LINES = [...ZONES.map(z => `${z.name}!`), 'Here is your next level!', '
   ...[1, 2, 3, 4, 5].map(k => `You have ${NUMW[k].toLowerCase()} ${k === 1 ? 'play' : 'plays'} left!`)];
 Object.assign(TESTAPI, { VOICE_OF, VOICE_VK, rvOf, ZONES, isBossIx, isRaceIx, JM, JM_LANDS, JM_LINES, jmSuggest, jmPending, jmLearnOpen, jmLearnDone, jmFocus, jmGoLand, jmCenter, jmTap, jmGoalIx, jmStatOf, jmParRow, jmScale, TILE_OPEN });
 
-const G = { on: false, raf: 0, keys: { l: false, r: false, j: false }, jq: 0, fx: [], paused: false };
+const G = { on: false, raf: 0, keys: { l: false, r: false, j: false }, held: { l: null, r: null, j: null }, jq: 0, fx: [], paused: false };
+/* [v26] G.held: the finger (pointer) that holds each button right now. A finger that lifts lets go of its own button only;
+   relAll() lets go of everything (no finger on the glass, the game put away, a level starting or stopping). */
+function relKey(k) { G.held[k] = null; G.keys[k] = false; const el = $(k === 'l' ? '#rcL' : k === 'r' ? '#rcR' : '#rcJ'); if (el) el.classList.remove('on'); }
+function relAll() { relKey('l'); relKey('r'); relKey('j'); }
+/* a tap: one jump (or one swim push). Fingers that land in the same moment (a whole hand) count as one tap. */
+function jumpTap() { if (!(G.t - G.jt < 0.07)) G.jq = 0.14; G.jt = G.t; }
 function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function makeLevel(n, little, F = FORMATS[0]) {
   if (F.race) return raceLevel(n, little, F);
@@ -7790,7 +7855,7 @@ function runDraw() {
 }
 function runResize() {
   if (!G.cv || !G.lv) return;
-  const r = $('#runWrap').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const r = LR($('#runWrap')); if (!r.width || !r.height) return;
   G.W = r.width; G.H = r.height; G.dpr = Math.min(2, window.devicePixelRatio || 1);
   G.cv.width = Math.round(G.W * G.dpr); G.cv.height = Math.round(G.H * G.dpr);
   G.sc = Math.min(G.H / LH, G.W / 720);
@@ -7843,7 +7908,7 @@ function runCount(b, tok, tell) {
   G.cdT = setTimeout(ready, seqTime(tell));
   VO.seq(tell, b, () => { if (alive() && !began) { clearTimeout(G.cdT); G.cdT = setTimeout(ready, 250); } });
 }
-function runStop() { clearTimeout(G.cdT); G.cd = 0; G.cdGo = null; { const cd = $('#runCd'); if (cd) { cd.hidden = true; cd.classList.remove('tap'); } } G.on = false; cancelAnimationFrame(G.raf); G.keys = { l: false, r: false, j: false }; $$('.rc.on').forEach(e => e.classList.remove('on')); }
+function runStop() { clearTimeout(G.cdT); G.cd = 0; G.cdGo = null; { const cd = $('#runCd'); if (cd) { cd.hidden = true; cd.classList.remove('tap'); } } G.on = false; cancelAnimationFrame(G.raf); G.keys = { l: false, r: false, j: false }; G.held = { l: null, r: null, j: null }; $$('.rc.on').forEach(e => e.classList.remove('on')); }
 /* the runner picture: the grown-up's picture if there is one, otherwise the drawn buddy */
 function runnerImage(b) {
   return new Promise(res => {
@@ -7881,12 +7946,13 @@ function startRun(id, fmtId) {
   if (li < 0 || li >= jmOpenN()) return;
   if (RUN_GATE.canStart && RUN_GATE.canStart(li) === false) return;
   const b = BY[id] && id !== 'lulu' ? BY[id] : BY.pip, F = FORMATS[li];
-  G.buddy = b; G.li = li; G.little = S.age !== 'big'; G.auto = G.little;
+  G.buddy = b; G.li = li; G.little = S.age !== 'big'; G.auto = G.little && S.runAuto !== false;
   G.lv = makeLevel((S.runBest[F.id] || {}).plays || 0, G.little, F);
   G.rc = G.lv.race ? { ...G.lv.race, d: 0, v: 0, lane: 1, pos: 1, inv: 0, wob: 0, hits: 0, tap: null, say: null } : null; G.race = G.rc ? 1 : 0;
   const sz = F.size || 1;
   G.p = { x: 90, y: GY - 58 * sz, w: 44 * sz, h: 58 * sz, vx: 0, vy: 0, on: true, face: 1, coyote: 0, inv: 0, knock: 0, jumping: false, sq: 0, run: 0, lift: 0, air: 0 };
-  Object.assign(G, { trail: [], rainT: 0.6, pn: 0, notes: 0, sup: 0, pops: 0, t: 0, acc: 0, done: false, shown: false, endT: 0, fx: [], cam: 0, camY: 0, falls: {}, party: false, crowd: [], fwT: 0, fwN: 0, jq: 0, hud: 1, keys: { l: false, r: false, j: false } });
+  Object.assign(G, { trail: [], rainT: 0.6, pn: 0, notes: 0, sup: 0, pops: 0, t: 0, acc: 0, done: false, shown: false, endT: 0, fx: [], cam: 0, camY: 0, falls: {}, party: false, crowd: [], fwT: 0, fwN: 0, jq: 0, jt: -1, hud: 1, keys: { l: false, r: false, j: false }, held: { l: null, r: null, j: null } });
+  $$('.rc.on').forEach(e => e.classList.remove('on'));
   const rxTell = rxStart(F);
   $('#runPick').hidden = true; $('#runEnd').hidden = true; $('#runMap').hidden = true;
   $('#runCtl').classList.toggle('auto', G.auto); $('#runCtl').classList.toggle('race', !!F.race);
@@ -8036,7 +8102,7 @@ function raceStep(dt) {
 /* over the finish line: out of the car and off to the friend (the ordinary end of a level follows: the party, the fireworks, the card) */
 function raceFinish() {
   const p = G.p, L = G.lv, vw = G.W / G.sc;
-  G.race = 0; G.auto = true; G.keys = { l: false, r: false, j: false }; G.jq = 0;
+  G.race = 0; G.auto = true; G.keys = { l: false, r: false, j: false }; G.held = { l: null, r: null, j: null }; G.jq = 0;
   p.x = L.goal - 470; p.y = GY - p.h; p.vx = 200; p.vy = 0; p.on = true; p.face = 1;
   G.cam = Math.max(0, Math.min(L.w - vw, p.x - vw * 0.36)); G.camY = 0;
   AU.rxWhoosh(); for (let i = 0; i < 24; i++) fxAdd('conf', p.x + Math.random() * 300, GY - 260);
@@ -9899,20 +9965,25 @@ function boot() {
   $('#offerKeep').addEventListener('click', () => offerDone(false));
   $('#runBack').addEventListener('click', () => { AU.tap(); resumeRound(); });
   /* Jump Jam controls: hold the arrows, tap Jump (little explorers run by themselves and tap anywhere to jump) */
-  const cvIds = new Set();
+  /* [v26] every finger that comes down is a fresh press. Before, a finger that rested on the picture blocked every later jump, and one
+     lost "finger up" left a button stuck until the game was closed. Now the newest finger owns its button (see relKey, relAll, jumpTap). */
   const hold = (el, key) => {
-    const ids = new Set();
-    const on = e => { e.preventDefault(); if (G.cd) return; if (key === 'j' && !G.keys.j) G.jq = 0.14; ids.add(e.pointerId); G.keys[key] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) {} };
-    const off = e => { ids.delete(e.pointerId); if (ids.size) return; G.keys[key] = key === 'j' && cvIds.size > 0; el.classList.remove('on'); };
+    const on = e => { e.preventDefault(); if (G.cd || !G.on) return; if (key === 'j') jumpTap(); G.held[key] = e.pointerId; G.keys[key] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (x) {} };
+    const off = e => { if (G.held[key] === e.pointerId) relKey(key); };
     el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
     el.addEventListener('contextmenu', e => e.preventDefault());
   };
   hold($('#rcL'), 'l'); hold($('#rcR'), 'r'); hold($('#rcJ'), 'j');
   $('#runWrap').addEventListener('pointerdown', e => { if (G.on && G.cd && G.cdGo && !e.target.closest('.run-panel')) { e.preventDefault(); G.cdGo(); } }, true);
-  $('#runCv').addEventListener('pointerdown', e => { if (!G.on || G.done) { cvIds.clear(); return; } e.preventDefault(); if (G.cd) return; if (G.rc) { if (G.race) { const r = G.cv.getBoundingClientRect(); raceSteer(e.clientX < r.left + r.width / 2 ? -1 : 1); } return; } if (!G.keys.j) G.jq = 0.14; cvIds.add(e.pointerId); G.keys.j = true; });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#runCv').addEventListener(ev, e => { cvIds.delete(e.pointerId); if (!cvIds.size && !$('#rcJ').classList.contains('on')) G.keys.j = false; }));
+  $('#runCv').addEventListener('pointerdown', e => { if (!G.on || G.done) return; e.preventDefault(); if (G.cd) return; if (G.rc) { if (G.race) { const r = LR(G.cv); raceSteer(LP(e).x < r.left + r.width / 2 ? -1 : 1); } return; } jumpTap(); G.held.j = e.pointerId; G.keys.j = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#runCv').addEventListener(ev, e => { if (G.held.j === e.pointerId) relKey('j'); }));
+  /* safety nets: a finger that lifts anywhere lets go of its button; no finger left on the glass, or the game put away = nothing is held */
+  ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, e => { for (const k of ['l', 'r', 'j']) if (G.held[k] === e.pointerId) relKey(k); }, true));
+  ['touchend', 'touchcancel'].forEach(ev => window.addEventListener(ev, e => { if (e.touches && !e.touches.length) relAll(); }, { capture: true, passive: true }));
+  window.addEventListener('blur', relAll); window.addEventListener('pagehide', relAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) relAll(); });
   const KEYMAP = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'j', ' ': 'j', a: 'l', d: 'r', w: 'j' };
-  window.addEventListener('keydown', e => { if (SCREEN !== 'run' || !G.on) return; const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); if (G.cd) { if (G.cdGo && !e.repeat) G.cdGo(); return; } if (G.rc) { if (G.race && !e.repeat && k !== 'j') raceSteer(k === 'l' ? -1 : 1); return; } if (k === 'j' && !G.keys.j) G.jq = 0.14; G.keys[k] = true; });
+  window.addEventListener('keydown', e => { if (SCREEN !== 'run' || !G.on) return; const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); if (G.cd) { if (G.cdGo && !e.repeat) G.cdGo(); return; } if (G.rc) { if (G.race && !e.repeat && k !== 'j') raceSteer(k === 'l' ? -1 : 1); return; } if (k === 'j' && !e.repeat) G.jq = 0.14; G.keys[k] = true; });
   window.addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) G.keys[k] = false; });
   /* keep the game picture sharp and unstretched whenever its box changes size */
   const refit = () => {
@@ -9959,6 +10030,7 @@ function boot() {
     else if (t.id === 'vMix') { S.voiceMix = t.checked; save(); VO.pick(); }
     else if (t.id === 'vCount') { S.countVoice = t.checked; save(); }
     else if (t.id === 'setRun') { S.runOn = t.checked; save(); }
+    else if (t.id === 'setRunAuto') { S.runAuto = t.checked; save(); }
     else if (t.id === 'setJokes') { S.jokes = t.checked; save(); }
     else if (t.id === 'setKcAll') { S.kcAll = t.checked; save(); }
     else if (t.id === 'setAll') { S.allBuddies = t.checked; if (t.checked) BUDDIES.forEach(b => { S.seen[b.id] = true; }); save(); AU.apply(); }
@@ -10025,7 +10097,7 @@ function boot() {
   });
   /* [v24] the game came back from the iPad's memory (back/forward cache): the next touch brings a fresh engine */
   window.addEventListener('pageshow', e => { if (e.persisted && AU.ctx) AU.stale = true; });
-  applyTempo();
+  applyTempo(); lockInit();
   window.SPRUNKYS = Object.assign(TESTAPI, { VSAMP, playSample, RV, RVOICES, recLines, lettersStepQ, numbersStepQ, STEPS, LWORDS, LSND, LN, ABC, stepIx, setStep, enterWorld, WORLDS, startWorld, setExplore, begin, openParents, encodePic, openRun, startRun, makeLevel, runStep, runDraw, G, S, VO, VP, GEN, FORMATS, renderRunMap, openRunners, runnerB, mapArt, PAL, offerDone, resumeRound, showLearn, hintTap, learnItems, SAY, COUNTRIES, RIVERS, CONT, OCEAN, BUDDIES, buddySVG, AU, setSong, gainRunStar, show, tryGate, finishRound, rvTest, ZONES, ROUND_HOOKS, RUN_GATE, learnMapShow, learnMapMount, BAND_BG, bandBgShow, bandBgNow: () => bandBgNow, round: () => R });
 }
 
